@@ -3,12 +3,18 @@ import {
   resetStateWillUnmount,
   useResetStateWillUnmount,
   useResetState,
-  reset
+  reset,
+  setGlobalDispatch
 } from './resetState'
 
 const createResetState = (shouldReturnNewObj: boolean = false) => {
   return {
-    onReducer: resetInitialReducer(shouldReturnNewObj)
+    onReducer: resetInitialReducer(shouldReturnNewObj),
+    onAction: ({ dispatch }: any) => {
+      if (dispatch) {
+        setGlobalDispatch(dispatch)
+      }
+    }
   }
 }
 

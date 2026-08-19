@@ -37,15 +37,50 @@ interface PayloadDispatch<S = any> {
   <A extends CommonAction>(action: A): S extends Promise<any> ? S : A
 }
 
-export const reset = (
+let globalDispatch: PayloadDispatch | undefined
+
+export const setGlobalDispatch = (dispatch: any) => {
+  globalDispatch = dispatch
+}
+
+export function reset(): void
+export function reset(payload: NamespaceOrFiled, isOmitted?: boolean): void
+export function reset(
   dispatch: PayloadDispatch,
   payload?: NamespaceOrFiled,
-  isOmitted = false
-) => {
+  isOmitted?: boolean
+): void
+export function reset(
+  dispatchOrPayload?: PayloadDispatch | NamespaceOrFiled,
+  payloadOrIsOmitted?: NamespaceOrFiled | boolean,
+  isOmittedArg?: boolean
+): void {
+  let dispatch: PayloadDispatch | undefined
+  let payload: NamespaceOrFiled | undefined
+  let isOmitted = false
+
+  if (typeof dispatchOrPayload === 'function') {
+    dispatch = dispatchOrPayload as PayloadDispatch
+    setGlobalDispatch(dispatch)
+    payload = payloadOrIsOmitted as NamespaceOrFiled | undefined
+    isOmitted = isOmittedArg || false
+  } else {
+    dispatch = globalDispatch
+    if (dispatchOrPayload !== undefined) {
+      payload = dispatchOrPayload as NamespaceOrFiled
+    }
+    if (typeof payloadOrIsOmitted === 'boolean') {
+      isOmitted = payloadOrIsOmitted
+    } else if (isOmittedArg !== undefined) {
+      isOmitted = isOmittedArg || false
+    }
+  }
+
   if (dispatch) {
     dispatch({ type: resetType, payload: { data: payload, isOmitted } })
   }
 }
+
 
 // 还原namespace下所有state或某些字段
 export const resetStateWillUnmount = (
